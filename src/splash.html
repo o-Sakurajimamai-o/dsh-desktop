@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>DeepSeek Harness</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; padding: 28px;
+    background: #111318; color: #e6e8ee; user-select: none;
+    font: 14px/1.6 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+    -webkit-app-region: drag;
+  }
+  .brand { font-size: 17px; font-weight: 600; letter-spacing: .3px; }
+  .spinner {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 3px solid #2a2f3a; border-top-color: #4d8dff;
+    animation: spin .85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status { color: #9aa3b2; text-align: center; min-height: 22px; }
+  .error-title { color: #ff7b72; font-weight: 600; }
+  .detail {
+    display: none; width: 100%; max-height: 130px; overflow: auto;
+    white-space: pre-wrap; word-break: break-all; text-align: left;
+    background: #0b0d11; border: 1px solid #232833; border-radius: 6px;
+    padding: 10px; color: #8b93a3; font: 11px/1.5 Consolas, "Cascadia Mono", monospace;
+    user-select: text; -webkit-app-region: no-drag;
+  }
+  .actions { display: none; gap: 10px; -webkit-app-region: no-drag; }
+  button {
+    padding: 7px 16px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #2f3542; background: #1b1f27; color: #e6e8ee; font-size: 13px;
+  }
+  button:hover { background: #232833; }
+  button.primary { background: #2f6df6; border-color: #2f6df6; }
+  button.primary:hover { background: #3f7bff; }
+</style>
+</head>
+<body>
+  <div class="spinner" id="spinner"></div>
+  <div class="brand">DeepSeek Harness</div>
+  <div class="status" id="status">正在启动…</div>
+  <pre class="detail" id="detail"></pre>
+  <div class="actions" id="actions">
+    <button class="primary" id="retry">重试</button>
+    <button id="logs">查看日志</button>
+    <button id="quit">退出</button>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+
+  window.dshBoot.onStatus(({ phase, message, tail }) => {
+    $('status').textContent = message
+    const failed = phase === 'error'
+    $('spinner').style.display = failed ? 'none' : ''
+    $('status').className = failed ? 'status error-title' : 'status'
+    $('actions').style.display = failed ? 'flex' : 'none'
+    if (failed && tail) {
+      $('detail').style.display = 'block'
+      $('detail').textContent = tail
+      $('detail').scrollTop = $('detail').scrollHeight
+    }
+  })
+
+  $('retry').addEventListener('click', () => {
+    $('spinner').style.display = ''
+    $('actions').style.display = 'none'
+    $('detail').style.display = 'none'
+    $('status').className = 'status'
+    $('status').textContent = '正在重启…'
+    window.dshBoot.retry()
+  })
+  $('logs').addEventListener('click', () => window.dshBoot.openLogs())
+  $('quit').addEventListener('click', () => window.dshBoot.quit())
+</script>
+</body>
+</html>

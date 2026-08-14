@@ -1,0 +1,13 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Generated at build time by `npm run icon`, from the dsh install on the build
+# machine — the DeepSeek mark is not vendored into this repo. See tools/make-icon.js.
+build/icon.ico
+build/whale.svg
+
+# Local noise
+*.log
+.DS_Store
+Thumbs.db
